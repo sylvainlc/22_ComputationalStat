@@ -25,8 +25,8 @@ The course covers the basics of computational statistics and Monte Carlo simulat
 
 ### Exercises
 
-* [1 - Reversibility, ULA, MALA](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/1_MC_basics_solution)
-
+* [1 - Reversibility, ULA, MALA](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/1_MC_basics_solution.pdf)
+* [2 - Extensions of Metropolis-Hastings](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/2_MCMC_extensions_solution.pdf)
 
 
 

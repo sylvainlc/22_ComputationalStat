@@ -1,0 +1,177 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+\newcommand{\eqlaw}{\stackrel{\mathcal L}{=}}
+
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{Extensions of Metropolis--Hastings}
+\end{center}
+\hrulefill
+
+
+\section*{Metropolis--Hastings with deterministic proposals}
+Let $\pi$ be a positive density on an open set $\mathsf{O}\subset\rset^d$ and $\varphi:\mathsf{O}\to\mathsf{O}$ a $C^1$ involution ($\varphi\circ\varphi = \Id$). The MH algorithm with deterministic proposal $Y = \varphi(X)$ is $\pi$-reversible with acceptance probability given, for $x\in\mathbb{R}^d$, by
+$$
+\alpha(x) = \min\left(1,\frac{\pi(\varphi(x))}{\pi(x)}|\det J_\varphi(x)|\right)\eqsp.
+$$
+\begin{enumerate}
+\item Write $\alpha$ for $\varphi(x) = -x$ on $\rset$, and for $\varphi(x) = c/x$ on $(0,\infty)$, $c>0$.
+\item Show that for the log-normal density $\pi(x)\propto x^{-1}\exp(-(\log x)^2/2)$ on $(0,\infty)$ and $c=1$, the move $x\mapsto1/x$ is always accepted. 
+\item Show that the chain which only uses the involution is not irreducible. Let $P_{\mathrm{RW}}$ be a random walk MH kernel and $P_\varphi$ the kernel using the involution-based transform; show that $(P_{\mathrm{RW}}+P_\varphi)/2$ is $\pi$-reversible and irreducible.
+\item Let $\pi$ be the envely weighted mixture between $\gauss(-a,1)$ and $\gauss(a,1)$ with $a$ large and $\varphi:x \mapsto -x$. Explain why the mixture kernel of question 3 solves the classical multimodality problem of the random walk sampler.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item For $\varphi:x \mapsto -x$, $|\det J_\varphi| = 1$ and $\alpha(x) = \min(1,\pi(-x)/\pi(x))$. For $\varphi:x \mapsto c/x$, $\varphi'(x) = -c/x^2$ and $\alpha(x) = \min\big(1,\pi(c/x)\,c/(x^2\pi(x))\big)$.
+\item For all $x>0$, $\pi(\varphi(x))|\det J_\varphi(x)|=\pi(1/x) x^{-2} = x^{-1}\exp(-(\log x)^2/2)\propto\pi(x)$, so the ratio is $1$. 
+\item Starting from $x\in\mathbb{R}^d$, the chain only visits $\{x,\varphi(x)\}$, a set of null $\pi$-measure: it is not irreducible. Both kernels are $\pi$-reversible, so their average is $\pi$-reversible. Since $P_{\mathrm{RW}}$ is based on a positive proposal density, $P_{\mathrm{RW}}(x,A)>0$ for all measurable set $A$ with $\pi(A)>0$. Then, $(P_{\mathrm{RW}}+P_\varphi)(x,A)/2\geq P_{\mathrm{RW}}(x,A)/2>0$.
+\item As $\pi$ is symmetric,  the flip move is always accepted  and sends the chain from one mode to the other in one step, whereas the random walk would need to cross the low-density region around $0$, an event of vanishing probability for large values of $a$. The random walk component explores each mode locally, and the flip balances the time spent in the two modes. 
+\end{enumerate}
+}
+
+\section*{Hamiltonian Monte Carlo}
+For all $p,q \in\mathbb{R}^d$ and $h>0$, let $H(q,p) = U(q)+\|\p|^2/2$ and $\Psi_h$ be one leapfrog step.
+\begin{enumerate}
+\item In the case where $d=1$, let $U:q \mapsto \omega^2q^2/2$, $\omega>0$. Show that $\Psi_h$ is linear, compute its determinant and its trace, and show that the leapfrog trajectories are bounded if and only if $h\omega<2$. For a Gaussian target $\gauss(0,\mathrm{diag}(\sigma_1^2,\ldots,\sigma_d^2))$, deduce a constraint on the stepsize.
+\item For $\omega = 1$, show that the energy error after one step is
+$$
+H(\Psi_h(q,p))-H(q,p) = \frac{h^3}{4}\left(1-\frac{h^2}{2}\right)qp+\frac{h^4}{8}(p^2-q^2)+\frac{h^6}{32}q^2\eqsp,
+$$
+so that it is of order $h^3$ for a single step.
+\item  Show that HMC with a single leapfrog step ($L=1$) and stepsize $h$ produces the proposal $q^1 = q+hp-\frac{h^2}{2}\nabla U(q)$ with $p\sim\gauss(0,I_d)$, i.e. the MALA proposal with stepsize $h$. Show moreover that the HMC acceptance probability $\min(1,\rme^{-\Delta H})$ coincides with the MALA acceptance probability.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item One leapfrog step starting from $(p,q)$ writes 
+\begin{align*}
+p^{1/2} &= p-\frac h2\omega^2q\eqsp,\\
+q' &= q+hp^{1/2} = \left(1-\frac{h^2\omega^2}{2}\right)q+hp\eqsp,\\
+p' &= p^{1/2}-\frac h2\omega^2q' = -h\omega^2\left(1-\frac{h^2\omega^2}{4}\right)q+\left(1-\frac{h^2\omega^2}{2}\right)p\eqsp.
+\end{align*} 
+Then,
+$$
+M_h = \begin{pmatrix}1-\frac{h^2\omega^2}{2}&h\\-h\omega^2\left(1-\frac{h^2\omega^2}{4}\right)&1-\frac{h^2\omega^2}{2}\end{pmatrix}\eqsp,\quad\det M_h = 1\eqsp,\quad\mathrm{Tr}M_h = 2-h^2\omega^2\eqsp.
+$$
+The eigenvalues of $M_h$ are solutions to $\lambda^2-(2-h^2\omega^2)\lambda+1 = 0$. If $|2-h^2\omega^2|<2$, i.e. $h\omega<2$, they are complex conjugate with modulus $1$ (product $1$) and distinct, so $M_h^k$ is bounded. For a Gaussian target with independent coordinates, $U(q) = \sum_{i=1}^dq_i^2/(2\sigma_i^2)$, the leapfrog acts coordinatewise with $\omega_i = 1/\sigma_i$: the associated condition is then  $h<2\min_{1\leq i\leq d}\sigma_i$, i.e. the stepsize is constrained by the smallest scale of the target.
+\item With $\omega=1$, $c = 1-h^2/2$, $q' = cq+hp$ and $p' = -h(1-h^2/4)q+cp$. Then,
+$$
+q'^2+p'^2 = \left(c^2+h^2(1-\frac{h^2}{4})^2\right)q^2+(h^2+c^2)p^2+2hc\left(1-(1-\tfrac{h^2}{4})\right)qp\eqsp.
+$$
+Note that $c^2+h^2(1-h^2/4)^2 = 1-h^4/4+h^6/16$, $h^2+c^2 = 1+h^4/4$ and $2hc\,h^2/4 = h^3c/2$, which completes the proof. The leading term $\frac{h^3}{4}qp$ is of order $h^3$.
+\item With $L=1$: 
+\begin{align*}
+p^{1/2} &= p-\frac h2\nabla U(q)\eqsp,\\
+q^1 &= q+hp^{1/2} = q+hp-\frac{h^2}{2}\nabla U(q)\eqsp,
+\end{align*}
+and since $\nabla\log\pi = -\nabla U$, this is the MALA proposal. Then, $p^1 = p- h(\nabla U(q)+\nabla U(q^1))/2$. The MALA proposal density satisfies 
+$$
+q_{\mathrm{MALA}}(q,q^1)\propto\exp(-|q^1-q+\frac{h^2}{2}\nabla U(q)|^2/(2h^2)) = \exp(-|p|^2/2)\eqsp,
+$$
+and
+$$
+q-q^1+\frac{h^2}{2}\nabla U(q^1) = -hp+\frac{h^2}{2}(\nabla U(q)+\nabla U(q^1)) = -hp^1\eqsp,
+$$
+so $q_{\mathrm{MALA}}(q^1,q)\propto\exp(-|p^1|^2/2)$. Therefore,
+$$
+\frac{\pi(q^1)q_{\mathrm{MALA}}(q^1,q)}{\pi(q)q_{\mathrm{MALA}}(q,q^1)} = \exp\left(-U(q^1)-|p^1|^2/2+U(q)+|p|^2/2\right) = \rme^{-\Delta H}\eqsp.
+$$
+MALA is exactly HMC with one leapfrog step.
+\end{enumerate}
+}
+
+\section*{Pseudo-marginal algorithms}
+Let $\pi$ be a positive density on $\Xset$ with respect to a measure $\mu$ and $Q(x,\rmd y) = q(x,y)\mu(\rmd y)$ a proposal with $q$ a positive proposal density. Assume that for all $x\in\Xset$, $\pi(x)$ can be estimated by $W = \pi(x)U$, where $U>0$ has density $g$ and $\mathbb{E}[U] = 1$.
+\begin{enumerate}
+\item Write the extended target $\bar\pi$ of the pseudo-marginal algorithm on $(x,u)$ and show that, under $\bar\pi$, $X\sim\pi$ and $U$ is independent of $X$ with density $u\,g(u)$. 
+\item For all $x,x'\in\Xset$, let $r(x,x') = \pi(x')q(x',x)/(\pi(x)q(x,x'))$. Given the current state $(x,u)$ and a proposed move $x'$, show that the pseudo-marginal acceptance probability averaged over the new noise is $a(u) = \mathbb{E}[\min(1,r(x,x')U'/u)]$, $U'\sim g$. Show that
+$$
+\int a(u)\,u\,g(u)\,\rmd u\leq\min(1,r(x,x'))\eqsp.
+$$
+This means that on average, the pseudo-marginal chain accepts less often than the ideal MH chain.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item Writing $R(x,\rmd w)$ the law of $\pi(x)U$ yields $\bar\pi(\rmd x\,\rmd w) = wR(x,\rmd w)\mu(\rmd x)$. Changing variables $w = \pi(x)u$, 
+$$
+\bar\pi(\rmd x\,\rmd u) = \pi(x)ug(u)\mu(\rmd x)\rmd u\eqsp,
+$$
+which completes the proof.
+\item The proposed estimate is $\pi(x')U'$ and the acceptance ratio is 
+$$
+\alpha(x,u;x'U') = \min\left(1,\frac{\pi(x')U'q(x',x)}{\pi(x)uq(x,x')}\right) = \min\left(1,r(x,x')U'/u\right)\eqsp.
+$$ 
+Since $v\mapsto\min(1,rv)$ is concave, Jensen's inequality gives $a(u)\leq\min(1,r\,\mathbb{E}[U']/u) = \min(1,r/u)$. Since $\int u^{-1}\,ug(u)\rmd u = 1$,  a second application of Jensen's inequality to the concave function $v\mapsto\min(1,rv)$ gives $\int\min(1,r/u)\,ug(u)\rmd u\leq\min(1,r)$.
+\end{enumerate}
+}
+
+\end{document}
