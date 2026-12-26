@@ -1,0 +1,155 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{Reversibility, Gibbs sampling and Langevin proposals}
+\end{center}
+\hrulefill
+
+
+\section*{Combining reversible kernels}
+Let $\Xset$ be a finite set, $\pi$ a probability on $\Xset$ with $\pi(x)>0$ for all $x\in \Xset$, and $D$ the diagonal matrix with entries $\pi(x)$, $x\in\Xset$. 
+\begin{enumerate}
+\item Show that a kernel $P$ is $\pi$-reversible if and only if $DP = P^\top D$ (i.e. $DP$ is symmetric).
+\item Let $P_1$ and $P_2$ be two $\pi$-reversible kernels. Show that $\alpha P_1+(1-\alpha)P_2$ is $\pi$-reversible for $\alpha\in[0,1]$, and that $P_1P_2$ is $\pi$-invariant.
+\item Show that $P_1P_2$ is $\pi$-reversible if and only if $P_1P_2 = P_2P_1$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item If $P$ is $\pi$-reversible then for all  $x,y\in\Xset$, $\pi(x)P(x,y) = \pi(y)P(y,x)$ then $(DP)_{xy} = (DP)_{yx}$, i.e. $DP = (DP)^\top = P^\top D$. The reciprocal implication is immediate.
+\item Note that $D(\alpha P_1+(1-\alpha)P_2) = \alpha DP_1+(1-\alpha)DP_2$ is symmetric as a convex combination of symmetric matrices. Since reversible kernels are invariant, $\pi P_1 = \pi$ and then $\pi P_1P_2 = \pi P_2 = \pi$, which completes the proof.
+\item Using that $P_1^\top D = DP_1$ and $P_2^\top D = DP_2$, we have $(P_1P_2)^\top D = P_2^\top P_1^\top D = P_2^\top DP_1 = DP_2P_1$. Therefore, $D(P_1P_2) = (P_1P_2)^\top D$ if and only if $DP_1P_2 = DP_2P_1$, and, as $D$ is invertible, $P_1P_2 = P_2P_1$.
+\end{enumerate}
+}
+
+
+\section*{A Gibbs sampler with an explicit marginal chain}
+Let $a,b>0$, $n\in\nset^*$, and consider the joint distribution $\pi$ of $(X,Y)\in\{0,\ldots,n\}\times(0,1)$ given by $Y\sim\mathrm{Beta}(a,b)$ and conditionally on $Y$, $X\sim\mathrm{Bin}(n,Y)$. 
+\begin{enumerate}
+\item Provide the conditional distribution of $Y$ given $X$.
+\item Consider the systematic scan Gibbs sampler $(X_k,Y_k)_{k\geq 0}$ which draws, for $k\geq 0$,  $Y_{k+1}\sim\pi(\cdot\mid X_k)$ then $X_{k+1}\sim\pi(\cdot\mid Y_{k+1})$. Provide the Markov kernel of $(X_k)_{k\geq0}$ denoted by $K$.
+\item Show that $K$ is reversible with respect to the marginal distribution $\pi_X$ of $X$, and compute $\pi_X$ (beta-binomial distribution).
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item The probability density function of the distribution $\mathrm{Beta}(a,b)$ is proportional to $y\mapsto y^{a-1}(1-y)^{b-1}$. Then, the joint probability density function of $(X,Y)$ is proportional to 
+$$
+(x,y)\mapsto y^{a-1}(1-y)^{b-1}\binom nx y^x(1-y)^{n-x} \propto y^{a+x-1}(1-y)^{b+n-x-1} \eqsp.
+$$
+Therefore, the conditional distribution of $Y$ given $\{X=x\}$ is  $\mathrm{Beta}(a+x,b+n-x)$.
+\item By construction,  $(X_k)_{k\geq 0}$ is a Markov chain with kernel given, for all $x,x'\in\{0,\ldots,n\}$, by
+$$
+K(x,x') = \int_0^1\mathrm{Beta}(y;a+x,b+n-x)\binom{n}{x'}y^{x'}(1-y)^{n-x'}\,\rmd y\eqsp.
+$$
+\item $\pi_X(x)K(x,x') = \int_0^1\pi_X(x)\pi(y\mid x)\pi(x'\mid y)\rmd y = \int_0^1\pi_Y(y)\pi(x\mid y)\pi(x'\mid y)\rmd y$, which is symmetric in $(x,x')$. Moreover
+$$
+\pi_X(x) = \int_0^1\binom nx\frac{y^{a+x-1}(1-y)^{b+n-x-1}}{B(a,b)}\rmd y = \binom nx\frac{B(a+x,b+n-x)}{B(a,b)}\eqsp.
+$$
+\end{enumerate}
+}
+
+\section*{MALA and ULA for a Gaussian target}
+Let $\pi$ be the standard Gaussian distribution and $h>0$. For a current state $X\in\mathbb{R}^d$, the proposal distribution of MALA writes 
+$$
+Y = X+\frac{h^2}{2}\nabla\log\pi(X)+hZ = cX+hZ\eqsp,
+$$ 
+with $c = 1-h^2/2$ and $Z\sim\gauss(0,1)$ independent of $X$.
+\begin{enumerate}
+\item Show that the MALA acceptance probability is, for all $x,y\in\mathbb{R}^d$,
+$$
+\alpha(x,y) = \min\left(1,\exp\left\{\frac{h^2}{8}(x^2-y^2)\right\}\right)\eqsp.
+$$
+\item Show that for all $x\in\mathbb{R}^d$, $1-\mathbb{E}[\alpha(x,cx+hZ)] = \mathcal{O}(h^2)$ as $h\to0$.
+\item  Show that, for $h<2$, the unadjusted Langevin algorithm (ULA) admits the unique invariant distribution $\gauss(0,(1-h^2/4)^{-1})$, and that the Wasserstein-2 distance between this distribution and $\pi$ is of order $h^2$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item For all $x,y\in\mathbb{R}^d$, the proposal density is $q(x,y)\propto\exp(-(y-cx)^2/(2h^2))$, so
+$$
+\log\frac{\pi(y)q(y,x)}{\pi(x)q(x,y)} = -\frac{y^2-x^2}{2}-\frac{(x-cy)^2-(y-cx)^2}{2h^2}\eqsp.
+$$
+Note that $(x-cy)^2-(y-cx)^2 = (1-c^2)(x^2-y^2)$ and $1-c^2 = h^2-h^4/4$, so the log-ratio is 
+$$
+\frac{x^2-y^2}{2}\left(1-\frac{1-c^2}{h^2}\right) = \frac{h^2}{8}(x^2-y^2)\eqsp.
+$$
+\item For all $u\in\mathbb{R}$, $1-\min(1,\rme^u)\leq|u|$. Then, for $h\leq 2$,
+ $$
+1-\mathbb{E}[\alpha(x,cx+hZ)]\leq\frac{h^2}{8}\mathbb{E}|x^2-(cx+hZ)^2|\leq\frac{h^2}{8}\left(x^2+2x^2+2h^2\right)\eqsp,
+$$
+which completes the proof.
+\item In the case of ULA, for all $k\geq 0$, $X_{k+1} = cX_k+hZ_{k+1}$ with $|c|<1$ for $0<h<2$. The unique invariant distribution of this AR(1) process is $\gauss(0,h^2/(1-c^2)) = \gauss(0,(1-h^2/4)^{-1})$. As the Wasserstein-2 distance between $\gauss(0,s_1^2)$ and $\gauss(0,s_2^2)$ is $|s_1-s_2|$, the Wasserstein-2 distance between $\pi$ and the invariant distribution of ULA is $(1-h^2/4)^{-1/2}-1 = h^2/8+\mathcal{O}(h^4)$. MALA is an MH algorithm, so $\pi$ is exactly invariant for all $h>0$,  with a rejection rate of order $\mathcal{O}(h^2)$. Therefore, for small values of $h$, MALA behaves like ULA without its bias in the invariant distribution. 
+\end{enumerate}
+}
+
+\end{document}
