@@ -1,0 +1,165 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+\newcommand{\eqlaw}{\stackrel{\mathcal L}{=}}
+
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{ Gradient estimators and variational autoencoders}
+\end{center}
+\hrulefill
+
+
+\section*{Gradient estimators}
+Let $q_m$ be the Gaussian pdf with mean $m$ and variance $s^2$ with $s>0$ fixed, $f(z) = z^2$ and $F(m) = \mathbb{E}_{q_m}[f(Z)]$.
+\begin{enumerate}
+\item Compute $F'(m)$. Write the pathwise estimator $G_{\mathrm{PW}}$ (with $Z = m+s\varepsilon$, $\varepsilon\sim\gauss(0,1)$) and the score function estimator $G_{\mathrm{SF}}$ based on one sample, and check that they are unbiased.
+\item Show that $\mathrm{Var}(G_{\mathrm{PW}}) = 4s^2$ and $\mathrm{Var}(G_{\mathrm{SF}}) = m^4/s^2+14m^2+15s^2$.
+\item Consider $G_{\mathrm{SF},b} = (f(Z)-b)\,\partial_m\log q_m(Z)$ with the baseline $b = F(m)$. Show that it is unbiased and compute its variance.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item It is straightforward to show that $F(m) = m^2+s^2$ and $F'(m) = 2m$. The pathwise is 
+$$
+G_{\mathrm{PW}} = \frac{\rmd}{\rmd m}f(m+s\varepsilon) = 2(m+s\varepsilon)\eqsp,
+$$ with mean $2m$. The score is $\partial_m\log q_m(z) = (z-m)/s^2$ and 
+$$
+G_{\mathrm{SF}} = f(Z)(Z-m)/s^2 = (m+s\varepsilon)^2\varepsilon/s\eqsp,
+$$ 
+with mean $\mathbb{E}[(m^2+2ms\varepsilon+s^2\varepsilon^2)\varepsilon]/s = 2m$.
+\item By construction $\mathrm{Var}(G_{\mathrm{PW}}) = 4s^2\mathrm{Var}(\varepsilon) = 4s^2$. For the score estimator, 
+$$
+\mathbb{E}[G_{\mathrm{SF}}^2] = (m^4+6m^2s^2\cdot3+s^4\cdot15)/s^2 = m^4/s^2+18m^2+15s^2\eqsp,
+$$
+so the variance is $m^4/s^2+14m^2+15s^2$. It is unbounded as $|m|\to\infty$ while the pathwise variance does not depend on $m$.
+\item As $\mathbb{E}[\partial_m\log q_m(Z)] = 0$, subtracting a constant does not change the expectation. In addition, $f(Z)-F(m) = 2ms\varepsilon+s^2(\varepsilon^2-1)$, so $G_{\mathrm{SF},b} = 2m\varepsilon^2+s(\varepsilon^3-\varepsilon)$ is unbiased. Then, $\mathrm{Var}(G_{\mathrm{SF},b}) = 8m^2+10s^2$: the baseline removes the term $m^4/s^2$, but the variance remains larger than the pathwise one.
+\end{enumerate}
+}
+
+
+\section*{Linear variational autoencoder and posterior collapse}
+Let $Z\sim\gauss(0,1)$ and conditionally on $Z$, $X\sim\gauss(wZ,\sigma^2)$ with $\sigma^2>0$ known and $w\in\rset$ unknown. The encoder is $q_{a,s}(z|x) = \gauss(ax,s^2)$. Let $x_1,\ldots,x_n$ be observations and $\hat v = n^{-1}\sum_{i=1}^nx_i^2$.
+\begin{enumerate}
+\item Compute $p_w(x)$ and $p_w(z|x)$.
+\item Show that the average ELBO is
+$$
+J(w,a,s) = -\frac12\log(2\pi\sigma^2)-\frac{\hat v(1-wa)^2+w^2s^2}{2\sigma^2}-\frac12\big(a^2\hat v+s^2-1-\log s^2\big)\eqsp.
+$$
+\item For fixed $w$, maximize $J$ in $(a,s)$ and check that the optimal encoder is the exact posterior. 
+\item Show that if $\hat v\leq\sigma^2$, the optimum is $w=0$ and the encoder equals the prior. Interpret this \emph{posterior collapse}.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item $x\mapsto p_w(x)$ is the centered Gaussian pdf with variance $w^2+\sigma^2)$ and $p_w(z|x)$ is the Gaussian pdf with mean $wx/(w^2+\sigma^2)$ and variance $\sigma^2/(w^2+\sigma^2)$.
+\item Since $\mathbb{E}_q[(x-wZ)^2] = (x-wax)^2+w^2s^2$, 
+$$
+\mathbb{E}_q[\log p_w(x|Z)] = -\frac12\log(2\pi\sigma^2)-\frac{x^2(1-wa)^2+w^2s^2}{2\sigma^2}\eqsp,
+$$
+and 
+$$
+\mathrm{KL}(\gauss(ax,s^2)\|\gauss(0,1)) = \frac{1}{2}(a^2x^2+s^2-1-\log s^2)\eqsp,
+$$ 
+which completes the proof.
+\item Optimizing $J$ yields  $s^2 = \sigma^2/(w^2+\sigma^2)$ and  $a = w/(w^2+\sigma^2)$ which provides the exact posterior. Then,  the ELBO equals the average log-likelihood 
+$$
+\ell(w) = -\frac{1}{2}\log(2\pi(w^2+\sigma^2))-\frac{\hat v}{2(w^2+\sigma^2)}\eqsp.
+$$
+\item If $\hat v\leq\sigma^2$, $\hat w = 0$, hence $a = 0$ and $s^2 = 1$: the encoder ignores $x$ and equals the prior. The observation noise alone explains the empirical variance, so the latent variable is not used. 
+\end{enumerate}
+}
+
+\section*{Importance weighted bounds}
+In the context of IWAE, write $w(z) = p_\theta(z,x)/q_\varphi(z|x)$, and, with $Z_1,\ldots,Z_K$ i.i.d. with density $q_\varphi(\cdot|x)$, 
+$$
+\bar W_K = K^{-1}\sum_{k=1}^Kw(Z_k)\eqsp,
+$$ 
+and $\mathcal{L}_K = \mathbb{E}[\log\bar W_K]$.
+\begin{enumerate}
+\item Show that $\mathcal{L}_K\leq\log p_\theta(x)$.
+\item Show that $\nabla_\theta\log\bar W_K = \sum_{k=1}^K\bar\omega_k\nabla_\theta\log p_\theta(Z_k,x)$ where $\bar\omega_k = w(Z_k)/\sum_{\ell=1}^K w(Z_\ell)$, and interpret this gradient as a self-normalized importance sampling estimate of Fisher's identity $\nabla_\theta\log p_\theta(x) = \mathbb{E}_{p_\theta(\cdot|x)}[\nabla_\theta\log p_\theta(Z,x)]$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item Note that
+$$
+\mathbb{E}[\bar W_K] = \mathbb{E}_q[w(Z)] = \int p_\theta(z,x)\rmd z = p_\theta(x)\eqsp,
+$$ 
+and, by Jensen's inequality, $\mathbb{E}[\log\bar W_K]\leq\log\mathbb{E}[\bar W_K]$.
+\item The samples $Z_k$ do not depend on $\theta$, and $\nabla_\theta\log w(Z_k) = \nabla_\theta\log p_\theta(Z_k,x)$, so 
+$$
+\nabla_\theta\log\bar W_K = \sum_kw(Z_k)\nabla_\theta\log p_\theta(Z_k,x)/\sum_\ell w(Z_\ell)\eqsp.
+$$ 
+This is the self-normalized importance sampling estimator of $\mathbb{E}_{p_\theta(\cdot|x)}[\nabla_\theta\log p_\theta(Z,x)]$ with instrumental distribution $q_\varphi(\cdot|x)$, i.e. of $\nabla_\theta\log p_\theta(x)$ by Fisher's identity. It is biased for finite $K$ and consistent as $K\to\infty$.
+\end{enumerate}
+}
+
+\end{document}
