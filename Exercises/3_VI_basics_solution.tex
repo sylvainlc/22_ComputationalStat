@@ -1,0 +1,182 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+\newcommand{\eqlaw}{\stackrel{\mathcal L}{=}}
+
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{Evidence lower bound and CAVI}
+\end{center}
+\hrulefill
+
+
+\section*{Gaussian model}
+Let $Z\sim\gauss(0,1)$ and assume that conditionally on $Z$, $X\sim\gauss(Z,\sigma^2)$, where $\sigma>0$. Let also $x\in\rset$ be an observation.
+\begin{enumerate}
+\item Show that, for any probability density function $q$ with respect to the Lebesgue measure with finite entropy and second moment, $\log p(x) = \mathcal{L}(q)+\mathrm{KL}(q\|p(\cdot|x))$ and $\mathcal{L}(q) = \mathbb{E}_q[\log p(x|Z)]-\mathrm{KL}(q\|p)$, where $p$ denotes the probability density function of $(Z,X)$.
+\item Provide the conditional distribution of $Z$ given $X$.
+\item Assume that $q$ is the Gaussian pdf with mean $m$ and variance $s^2$. Compute $\mathcal{L}(q)$ in closed form and maximize it. Check that the maximizer is the posterior and that the maximum is $\log p(x)$.
+\item Assume now that the variance of $q$ is fixed to $s_0^2$. Compute the optimal $m$ and the gap $\log p(x)-\max_m\mathcal{L}(q)$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item It is enough to note that 
+$$
+\log p(x) = \mathbb{E}_q[\log p(x)] = \mathbb{E}_q\left[\log\frac{p(Z,x)}{q(Z)}\right]+\mathbb{E}_q\left[\log\frac{q(Z)}{p(Z|x)}\right]\eqsp.
+$$ 
+In addition, using that $\log p(Z,x) = \log p(x|Z)+\log p(Z)$ yields 
+$$
+\mathcal{L}(q) = \mathbb{E}_q[\log p(Z,x)-\log q(Z)]\eqsp.
+$$
+\item For all $z\in\rset$, $p(z|x)\propto\exp(-z^2/2-(x-z)^2/(2\sigma^2))$. therefore, conditionally on $X$, $Z$ has a Gaussian distribution with mean $x/(1+\sigma^2)$ and variance $\sigma^2/(1+\sigma^2)$.
+\item With the proposed choice of $q$,
+\begin{align*}
+\mathbb{E}_q[\log p(Z)] &= -\frac{1}{2}\log(2\pi)-\frac{m^2+s^2}{2}\eqsp,\\
+\mathbb{E}_q[\log p(x|Z)] &= -\frac{1}{2}\log(2\pi\sigma^2)-\frac{(x-m)^2+s^2}{2\sigma^2}\eqsp.
+\end{align*} 
+Therefore, up to an additive constant independent of $m, \sigma^2, s^2$,
+$$
+\mathcal{L}(q) = -\frac{1}{2}\log(2\pi\sigma^2)-\frac{m^2+s^2}{2}-\frac{(x-m)^2+s^2}{2\sigma^2}+\frac{1}{2}\log s^2\eqsp.
+$$
+This is maximized in $m^* = x/(1+\sigma^2)$ and  $s^{*2} = \sigma^2/(1+\sigma^2)$. Since the family contains the posterior.
+\item The optimal choice of $m$ is still $m^* = x/(1+\sigma^2)$. The gap is 
+$$
+\mathrm{KL}(\gauss(m^*,s_0^2)\|\gauss(m^*,s^{*2})) = \frac{1}{2}\left(\frac{s_0^2}{s^{*2}}-1-\log\frac{s_0^2}{s^{*2}}\right)\eqsp,
+$$
+which vanishes if and only if $s_0 = s^*$.
+\end{enumerate}
+}
+
+\section*{Mean-field approximation of a bivariate Gaussian}
+Let $p$ be the Gaussian pdf with mean $\mu$ and variance $\Sigma$ on $\rset^2$ with 
+$$
+\Sigma = \begin{pmatrix}\sigma_1^2&\rho\sigma_1\sigma_2\\\rho\sigma_1\sigma_2&\sigma_2^2\end{pmatrix}\eqsp,
+$$ 
+with $|\rho|<1$, and write $\Lambda = \Sigma^{-1}$.
+\begin{enumerate}
+\item Show that the CAVI updates for a variational density of the form $q(x_1,x_2) = q_1(x_1)q_2(x_2)$ are $q_j = \gauss(m_j,\Lambda_{jj}^{-1})$ with
+$$
+m_1 = \mu_1-\frac{\Lambda_{12}}{\Lambda_{11}}(m_2-\mu_2)\eqsp,\qquad m_2 = \mu_2-\frac{\Lambda_{12}}{\Lambda_{22}}(m_1-\mu_1)\eqsp.
+$$
+\item Let $e_j^{(k)} = m_j^{(k)}-\mu_j$ after $k$ updates of $m_1$ and of $m_2$. Show that $e_2^{(k+1)} = \rho^2e_2^{(k)}$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item For all $z\in\mathbb{R}^2$, 
+$$
+\log p(z) = -\frac{1}{2}(z-\mu)^\top\Lambda(z-\mu)+\mathrm{const}\eqsp. 
+$$
+The only term depending on $z_1$ is $-\frac{\Lambda_{11}}{2}(z_1-\mu_1)^2-\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)$. Computing the expectation of this term  in $z_2$ under $q_2$ with mean $m_2$ completes the proof. The proof for $q_2$ follows the same lines.
+\item By the previous question,
+$$
+e_1^{(k+1)} = -\frac{\Lambda_{12}}{\Lambda_{11}}e_2^{(k)}\quad\mathrm{and}\quad e_2^{(k+1)} = -\frac{\Lambda_{12}}{\Lambda_{22}}e_1^{(k+1)} = \frac{\Lambda_{12}^2}{\Lambda_{11}\Lambda_{22}}e_2^{(k)}\eqsp.
+$$ 
+Since 
+$$
+\Lambda = \frac{1}{1-\rho^2}\begin{pmatrix}\sigma_1^{-2}&-\rho/(\sigma_1\sigma_2)\\-\rho/(\sigma_1\sigma_2)&\sigma_2^{-2}\end{pmatrix}\eqsp,
+$$ 
+$\Lambda_{12}^2/(\Lambda_{11}\Lambda_{22}) = \rho^2$. The means converge geometrically with rate $\rho^2$.
+\end{enumerate}
+}
+
+\section*{CAVI for Bayesian linear regression}
+Let $y\in\rset^n$, $X\in\rset^{n\times d}$ be a fixed design, and consider the following  model: $\beta\sim\gauss(0,\alpha^{-1}I_d)$, $\tau\sim\mathrm{Gamma}(a,b)$, and conditionally on $(\beta,\tau)$, $y\sim\gauss(X\beta,\tau^{-1}I_n)$, with $\alpha,a,b>0$ known. Consider a mean-field family of the form $q(\beta,\tau) = q_1(\beta)q_2(\tau)$.
+\begin{enumerate}
+\item Write $\log p(y,\beta,\tau)$ up to an additive constant.
+\item Show that the CAVI update of $q_1$ is $\gauss(m,S)$ with $S = (\alpha I_d+\mathbb{E}_{q_2}[\tau]X^\top X)^{-1}$ and $m = \mathbb{E}_{q_2}[\tau]\,SX^\top y$.
+\item Show that the CAVI update of $q_2$ is $\mathrm{Gamma}(a+n/2,\,b+\frac12\{\|y-Xm\|^2+\mathrm{Tr}(X^\top XS)\})$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item By definition,
+$$
+\log p(y,\beta,\tau) = \frac n2\log\tau-\frac\tau2\|y-X\beta\|^2-\frac\alpha2\|\beta\|^2+(a-1)\log\tau-b\tau+\mathrm{const}\eqsp.
+$$
+\item Computing the expectation with respect to $q_2$ yields 
+$$
+\log q_1(\beta) = -\frac{e}{2}\|y-X\beta\|^2-\frac\alpha2\|\beta\|^2+\mathrm{const} = -\frac12\beta^\top(\alpha I_d+eX^\top X)\beta+e\,\beta^\top X^\top y+\mathrm{const}\eqsp.
+$$ 
+This is the pdf of a Gaussian with precision $S^{-1} = \alpha I_d+eX^\top X$ and mean $S\,eX^\top y$.
+\item Computing the expectation with respect to $q_1$ yields 
+$$
+\log q_2(\tau) = (a+\frac n2-1)\log\tau-\tau\big(b+\frac12\mathbb{E}_{q_1}\|y-X\beta\|^2\big)+\mathrm{const}\eqsp,
+$$
+In addition,
+$$
+\mathbb{E}_{q_1}\left[\|y-X\beta\|^2\right] = \|y-Xm\|^2+\mathbb{E}_{q_1}[(\beta-m)^\top X^\top X(\beta-m)] = \|y-Xm\|^2+\mathrm{Tr}(X^\top XS)\eqsp,
+$$
+which completes the proof.
+\end{enumerate}
+}
+
+
+\end{document}
