@@ -1,0 +1,158 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+\newcommand{\eqlaw}{\stackrel{\mathcal L}{=}}
+\newcommand{\indi}{\mathds{1}}
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{Importance sampling}
+\end{center}
+\hrulefill
+
+
+\section*{Exponential tilting for a rare event}
+Let $\mu$ be the exponential distribution with parameter $1$, $a>0$ and $f = \mathds{1}_{(a,\infty)}$, so that $\mu(f) = \rme^{-a}$. We use as instrumental distribution $\nu_\lambda$, the exponential distribution with parameter $\lambda$, $\lambda\in(0,2)$.
+\begin{enumerate}
+\item Give the relative variance $\mathrm{Var}(f(X))/\mu(f)^2$ of the standard Monte Carlo approach with $X\sim\mu$.
+\item Compute the weight $w_\lambda = \rmd\mu/\rmd\nu_\lambda$ and show that $\nu_\lambda(f^2w_\lambda^2) = \rme^{-(2-\lambda)a}/(\lambda(2-\lambda))$. Why do we choose $\lambda<2$?
+\item Show that the relative variance $\nu_\lambda(f^2w_\lambda^2)/\mu(f)^2-1$ is minimal for $\lambda^\star = \big(a+1-\sqrt{a^2+1}\big)/a$, and that $\lambda^\star\sim1/a$ as $a\to\infty$.
+\item Show that, with $\lambda = 1/a$, the relative variance is equivalent to $\rme a/2$ as $a\to\infty$. Compare with question 1 and interpret the choice of $\nu_{1/a}$ (mean of $\nu$, conditional distribution of $X$ given $X>a$).
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item In this context, $f(X)$ is Bernoulli with parameter $\rme^{-a}$: the relative variance is $(1-\rme^{-a})/\rme^{-a} = \rme^a-1$.
+\item For all $x>0$, $w_\lambda(x) = \rme^{-x}/(\lambda\rme^{-\lambda x}) = \lambda^{-1}\rme^{-(1-\lambda)x}$, so that 
+$$
+\nu_\lambda(f^2w_\lambda^2) = \int_a^\infty\lambda^{-2}\rme^{-2(1-\lambda)x}\lambda\rme^{-\lambda x}\rmd x = \lambda^{-1}\int_a^\infty\rme^{-(2-\lambda)x}\rmd x = \frac{\rme^{-(2-\lambda)a}}{\lambda(2-\lambda)}\eqsp.
+$$ 
+For $\lambda\geq2$, the integral diverges: the variance is infinite (the instrumental tails are too light).
+\item The relative variance is 
+$$
+V(\lambda) = \frac{\rme^{\lambda a}}{\lambda(2-\lambda)}-1\eqsp.
+$$ 
+Minimizing $\lambda\mapsto \log(V(\lambda)+1) = \lambda a-\log\lambda-\log(2-\lambda)$ amounts to finding the solution to $a\lambda^2-2(a+1)\lambda+2 = 0$ on $(0,2)$ which is $\lambda^\star = (a+1-\sqrt{a^2+1})/a$. As $a\to\infty$, $\sqrt{a^2+1} = a+1/(2a)+o(a^{-1})$ so that
+$$
+\lambda^\star = \frac{1}{a}-\frac{1}{2a^2}+o(a^{-2})\sim1/a\eqsp.
+$$
+\item When $\lambda = 1/a$, we have
+$$
+V(1/a) = \frac{\rme}{(1/a)(2-1/a)}-1\sim\rme a/2\eqsp,
+$$
+the relative variance grows linearly instead of exponentially in $a$ (the estimator is said to be logarithmically efficient). 
+\end{enumerate}
+}
+
+
+\section*{Effective sample size }
+Let $\mu$ be the standard Gaussian pdf on $\mathbb{R}^d$ and $\nu$ be the Gaussain pdf with mean $m\1_d$ and variance $I_d$ with $m\in\rset$. Define the effective sample size by
+$$
+\mathrm{ESS}_N = \frac{(\sum_{i=1}^Nw(\xi_i))^2}{\sum_{i=1}^Nw(\xi_i)^2}\eqsp,
+$$
+where $w = \mu/\nu$.
+\begin{enumerate}
+\item Show that $\lim_{N\to\infty}\mathrm{ESS}_N/N = 1/\nu(w^2)$ almost surely.
+\item For $d=1$, show that for all $x\in\rset$, $w(x) = \exp(-mx+m^2/2)$ and that $\nu(w^2) = \rme^{m^2}$. Deduce $\nu(w^2)$ for any choice of  $d$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item By definition,
+$$
+\frac{\mathrm{ESS}_N}{N} = \frac{N^{-1}\sum_{i=1}^Nw(\xi_i))^2}{(N^{-1}\sum_{i=1}^Nw(\xi_i)^2)}\eqsp.
+$$ 
+By the strong law of large numbers, this converges almost surely to $\nu(w)^2/\nu(w^2) = 1/\nu(w^2)$.
+\item For all $x\in\rset^d$,
+$$
+w(x) =  \exp(-x^2/2+(x-m)^2/2) = \exp(-mx+m^2/2)\eqsp.
+$$
+If $X\sim\gauss(m,1)$, $\mathbb{E}[\rme^{-2mX}] = \rme^{-2m^2+2m^2} = 1$, so $\nu(w^2) = \rme^{m^2}\mathbb{E}[\rme^{-2mX}] = \rme^{m^2}$. By independence, for a dimension $d$ greater than $1$ we obtain $\nu(w^2) = \rme^{dm^2}$. The scaled asymptotic ESS vanishes exponentially fast with the dimension for a fixed $m$. With $m = c/\sqrt d$, $\nu(w^2) = \rme^{c^2}$ does not depend on $d$: importance sampling is only efficient in high dimension when the total discrepancy between $\mu$ and $\nu$ is controlled.
+\end{enumerate}
+}
+
+\section*{Rejection sampling versus importance sampling}
+Let $\mu$ and $\nu$ be two measures such that $w = \rmd\mu/\rmd\nu\leq M$ for some known $M\geq1$. Rejection sampling draws $\xi\sim\nu$ and $U\sim\mathrm{U}(0,1)$ independently, and accepts $\xi$ if $U\leq w(\xi)/M$.
+\begin{enumerate}
+\item Show that the acceptance probability is $1/M$.
+\item Let $\tau$ be the number of proposals needed to obtain one sample. Give the law of $\tau$ and its expectation.
+\item Show that $\nu(w^2)\leq M$. Deduce that, for the same number $N$ of draws from $\nu$, the asymptotic effective sample size of importance sampling, $N/\nu(w^2)$, is at least the expected number $N/M$ of samples accepted by rejection sampling. What is the main advantage of rejection sampling?
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item Since $\xi\sim\nu$ and $U\sim\mathrm{U}(0,1)$ are independent, 
+$$
+\PP(U\leq w(\xi)/M) = \int\frac{w(x)}{M}\nu(\rmd x) = \frac{1}{M}\eqsp.
+$$ 
+\item The trials are independent with success probability $1/M$: $\tau$ is geometric on $\nset^*$ with parameter $1/M$, and $\mathbb{E}[\tau] = M$.
+\item Since $w = \rmd\mu/\rmd\nu\leq M$, $\nu(w^2)\leq M\nu(w) = M$ and $N/\nu(w^2)\geq N/M$. Rejection sampling produces exact i.i.d. samples from $\mu$, at the price of knowing a bound $M$, whereas self-normalized importance sampling only requires $w$ up to a multiplicative constant.
+\end{enumerate}
+}
+
+\end{document}
