@@ -1,0 +1,171 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+
+\usepackage{a4wide,amsmath,amsthm,amssymb,bbm,fancyhdr}
+\usepackage{ifthen,color,enumerate,comment,dsfont,pdfsync,framed,todonotes,enumitem}
+
+\newcommand{\titre}[1]{\textbf{\textsc{#1}}}
+
+\RequirePackage[T1]{fontenc}
+
+\usepackage[latin1]{inputenc}
+\usepackage{graphicx}
+\usepackage{dsfont}
+\usepackage{enumitem}
+\newcommand{\eqsp}{\,}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rset}{\ensuremath{\mathbb{R}}}
+\renewcommand{\P}{\ensuremath{\operatorname{P}}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\rme}{\ensuremath{\mathrm{e}}}
+\newcommand{\calH}{\ensuremath{\mathcal{H}}}
+\newcommand{\xset}{\ensuremath{\mathsf{X}}}
+\newcommand{\V}{\ensuremath{\mathbb{V}}}
+\newcommand{\Sb}{\ensuremath{\mathbb{S}}}
+\newcommand{\gaus}{\ensuremath{\mathcal{N}}}
+\newcommand{\HH}{\ensuremath{\mathcal{H}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\W}{\ensuremath{\mathcal{W}}}
+\newcommand{\X}{\ensuremath{\mathcal{X}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\dlim}{\ensuremath{\stackrel{\mathcal{L}}{\longrightarrow}}}
+\newcommand{\plim}{\ensuremath{\stackrel{\mathrm{P}}{\longrightarrow}}}
+\newcommand{\PP}{\ensuremath{\mathbb{P}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\pa}[1]{\left(#1\right)}
+\newcommand{\hatk}{\widehat K}
+\newcommand{\f}{\varphi}
+\newcommand{\Id}{\textsf{Id}}
+\newcommand{\bfU}{\mathbf{U}}
+\newcommand{\bfX}{\mathbf{X}}
+\newcommand{\bfs}{\mathbf{\Sigma}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfV}{\mathbf{V}}
+\newcommand{\bfB}{\mathbf{B}}
+\newcommand{\bfI}{\mathbf{I}}
+\newcommand{\bfD}{\mathbf{D}}
+\newcommand{\bfK}{\mathbf{K}}
+\newcommand{\argmin}{\mathop{\textrm{argmin}}}
+\newcommand{\argmax}{\mathop{\textrm{argmax}}}
+\newcommand{\crit}{\mathop{\textrm{crit}}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\pc}{\pi_{\mathcal{C}}}
+\newcommand{\Xset}{\mathsf{X}}
+\newcommand{\nset}{\mathbb{N}}
+\newcommand{\gauss}{\mathcal{N}}
+\newcommand{\eqlaw}{\stackrel{\mathcal L}{=}}
+\newcommand{\indi}{\mathds{1}}
+\newtheorem{theorem}{Theorem}
+
+
+\begin{document}
+
+%\noindent Statistiques computationnelles \hfill Sorbonne Universit\'e \\
+
+
+\noindent\hrulefill
+
+\begin{center}
+\textsc{Sequential importance sampling}
+\end{center}
+\hrulefill
+
+
+\section*{The Kalman filter}
+Consider the following linear Gaussian model in $\rset$: $X_0\sim\gauss(m_{-1}^\star,P_{-1}^\star)$, and for $k\geq 1$, $X_k = aX_{k-1}+\sigma_xU_k$, $Y_k = X_k+\sigma_yV_k$, with independent standard Gaussian noises. For all $k\geq 0$, write $\phi_k$ the distribution of $X_k$ given $Y_{0:k}$.
+\begin{enumerate}
+\item Let $k\geq 1$ and  assume that $\phi_{k-1} = \gauss(m_{k-1},P_{k-1})$. Show that the predictive distribution of $X_k$ given $Y_{0:k-1}$ is $\gauss(m^\star_{k-1},P^\star_{k-1})$ with $m^\star_{k-1} = am_{k-1}$, $P^\star_{k-1} = a^2P_{k-1}+\sigma_x^2$.
+\item Using the correction step of the filtering recursion, show that $\phi_k = \gauss(m_k,P_k)$ with $K_k = P^\star_{k-1}/(P^\star_{k-1}+\sigma_y^2)$, $m_k = m^\star_{k-1}+K_k(Y_k-m^\star_{k-1})$ and $P_k = (1-K_k)P^\star_{k-1}$.
+\item Show that the conditional distribution of $Y_k$ given $Y_{0:k-1}$ is $\gauss(m^\star_{k-1},P^\star_{k-1}+\sigma_y^2)$ and deduce an expression of the log-likelihood $\ell_n$ of $Y_{0:n}$.
+\item Show that $P_k$ does not depend on the observations and that, for $|a|<1$, it converges to the positive solution of a quadratic equation (stationary Kalman filter).
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item Conditionally on  $Y_{0:k-1}$, $X_{k-1}\sim\gauss(m_{k-1},P_{k-1})$ and $X_k = aX_{k-1}+\sigma_xU_k$ with $U_k$ independent of $(X_{k-1},Y_{0:k-1})$. Therefore, the predictive distribution of $X_k$ given $Y_{0:k-1}$ is $\phi_{k-1}Q$ i.e. $\gauss(am_{k-1},a^2P_{k-1}+\sigma_x^2)$.
+\item Note that 
+$$
+\phi_k(x)\propto\exp\left(-\frac{(x-m^\star_{k-1})^2}{2P^\star_{k-1}}-\frac{(Y_k-x)^2}{2\sigma_y^2}\right)\eqsp,
+$$
+i.e. the Gaussian pdf with precision $1/P_k = 1/P^\star_{k-1}+1/\sigma_y^2$, 
+$$
+P_k = \frac{P^\star_{k-1}\sigma_y^2}{P^\star_{k-1}+\sigma_y^2} = (1-K_k)P^\star_{k-1}\eqsp,
+$$ 
+and mean 
+$$
+m_k = P_k(m^\star_{k-1}/P^\star_{k-1}+Y_k/\sigma_y^2) = (1-K_k)m^\star_{k-1}+K_kY_k\eqsp.
+$$
+\item The result follows from  $Y_k = X_k+\sigma_yV_k$ with, conditionally on  $Y_{0:k-1}$,   $X_k\sim\gauss(m^\star_{k-1},P^\star_{k-1})$ and $V_k$ independent. The log-likelihood is
+$$
+\ell_n = \sum_{k=0}^n\log\varphi_{m^\star_{k-1},P^\star_{k-1}+\sigma_y^2}(Y_k)\eqsp.
+$$
+\item For all $k\geq 1$, $P_k = F(P_{k-1})$ where
+$$
+F(P) = \frac{(a^2P+\sigma_x^2)\sigma_y^2}{a^2P+\sigma_x^2+\sigma_y^2}
+$$ 
+does not depend on $Y_k$. In addition, $F$ is increasing and concave on $\rset_+$, with $F(0)>0$ and 
+$$
+F'(P) = \frac{a^2\sigma_y^4}{(a^2P+\sigma_x^2+\sigma_y^2)^2}<1
+$$ 
+for $|a|<1$. Therefore,  $F$ is a contraction and $(P_k)_{k\geq 0}$ converges to the unique fixed point $P_\infty>0$, solution of $a^2P^2+(\sigma_x^2+\sigma_y^2(1-a^2))P-\sigma_x^2\sigma_y^2 = 0$.
+\end{enumerate}
+}
+
+
+
+
+\section*{Resampling with a toy model}
+Consider an HMM whose hidden states are i.i.d. with distribution  $\nu$, with observation likelihoods $g_k$, and let $G_k = g_k(X)/\nu(g_k)$ with $X\sim\nu$, $v_k = \mathrm{Var}(G_k)$.
+\begin{enumerate}
+\item Show that xthe joint likelihood of the observations is $L_n = \prod_{k=0}^n\nu(g_k)$.
+\item SIS with proposal $\nu$ at each time estimates $L_n$ by $\widehat L^{\mathrm{SIS}}_n = N^{-1}\sum_{i=1}^N\prod_{k=0}^ng_k(\xi_k^i)$ with i.i.d. paths. Show that $\mathrm{Var}(\widehat L_n^{\mathrm{SIS}}/L_n) = N^{-1}\big(\prod_{k=0}^n(1+v_k)-1\big)$.
+\item Show that, for the bootstrap filter, $\widehat L_n/L_n = \prod_{k=0}^n\big(N^{-1}\sum_{i=1}^NG_k^i\big)$ where the $G_k^i$ are i.i.d., and that $\mathrm{Var}(\widehat L_n/L_n) = \prod_{k=0}^n(1+v_k/N)-1$.
+\item Let $v_k = v$ for all $k$. Compare the number of particles needed by both methods to keep the relative variance below $1$ as $n\to\infty$.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item As the hidden states are i.i.d., $L_n = \int\prod_{k=0}^ng_k(x_k)\nu^{\otimes(n+1)}(\rmd x_{0:n}) = \prod_k\nu(g_k)$.
+\item Note that 
+$$
+ \prod_{k=0}^ng_k(\xi^i_k)/L_n = \prod_{k=0}^nG_k^i\eqsp,
+$$ 
+with independent factors of mean $1$, so its second moment is $\prod_{k=1}^N(1+v_k)$; the average of $N$ i.i.d. copies has variance $N^{-1}(\prod_{k=1}^N(1+v_k)-1)$.
+\item Since the proposal $Q(x,\cdot) = \nu$ does not depend on $x$, after resampling, each particle is propagated with a  draw from $\nu$. The incremental weights are $g_k(\xi_k^i)$ and $\widehat L_n = \prod_{k=0}^nN^{-1}\sum_{i=1}^Ng_k(\xi_k^i)$, so $\widehat L_n/L_n$ is a product of independent factors with mean $1$ and second moment $1+v_k/N$.
+\item By the previous questions, SIS requires $N\geq(1+v)^{n+1}-1$ which is exponential in $n$. The bootstrap filter requires $(1+v/N)^{n+1}\leq2$, i.e. $N\geq v(n+1)/\log2$ which is  linear in $n$. 
+\end{enumerate}
+}
+
+\section*{Locally optimal proposal}
+In the particle filter, a particle $X'$ with ancestor $\xi$ is propagated with a proposal density $p(x,\cdot)$ and receives the weight $\omega = q(\xi,X')g_{k+1}(X')/p(\xi,X')$, $X'\sim p(x,\cdot)$.
+\begin{enumerate}
+\item Show that $\mathbb{E}[\omega\mid \xi] = Qg_{k+1}(\xi)$, and that $\mathrm{Var}(\omega\mid \xi) = 0$ if and only if $p = p^\star$ with $p^\star(x,x')\propto q(x,x')g_{k+1}(x')$.
+\item For the linear Gaussian model of Exercise~1, compute $p^\star(x,\cdot)$ and $Qg_{k+1}(x)$.
+\item With $p^\star$, the weights only depend on the ancestors. Explain why it is then preferable to resample with probabilities proportional to $\omega_k^jQg_{k+1}(\xi_k^j)$ before propagating (fully adapted auxiliary particle filter), and show that the resulting particles at time $k+1$ have equal weights.
+\end{enumerate}
+
+{\em
+\begin{enumerate}
+\item By construction
+$$
+\mathbb{E}[\omega\mid \xi] = \int p(\xi,x')\frac{q(\xi,x')g_{k+1}(x')}{p(\xi,x')}\mu(\rmd x') = Qg_{k+1}(\xi)\eqsp.
+$$
+The conditional variance is zero if and only if $\omega$ is a.s. constant given $\xi$, i.e. if and only if $q(x,\cdot)g_{k+1}(\cdot)/p(x,\cdot)$ is constant, i.e. $p(x,\cdot)\propto q(x,\cdot)g_{k+1}$; the constant is then $Qg_{k+1}(x)$.
+\item In the linear and Gaussian case, at time step $k\geq 0$,
+$$
+p^\star(x,x')\propto\exp\left(-\frac{(x'-ax)^2}{2\sigma_x^2}-\frac{(Y_{k+1}-x')^2}{2\sigma_y^2}\right)\eqsp,
+$$
+ i.e. 
+$$
+p^\star(x,\cdot) = \gauss\left(\frac{a\sigma_y^2x+\sigma_x^2Y_{k+1}}{\sigma_x^2+\sigma_y^2},\frac{\sigma_x^2\sigma_y^2}{\sigma_x^2+\sigma_y^2}\right)\eqsp,
+$$
+and $Qg_{k+1}(x)$ is the density of $Y_{k+1}$ given $X_k = x$, i.e. $\varphi_{ax,\sigma_x^2+\sigma_y^2}(Y_{k+1})$.
+\item The weight $Qg_{k+1}(\xi_k^j)$ is known before propagation; resampling with the old weights and then reweighting  wastes particles on ancestors that will receive small weights. Selecting ancestors with probabilities $\propto\omega_k^jQg_{k+1}(\xi^j_k)$ targets the distribution of $X_k$ given $Y_{0:k+1}$; then propagating with $p^\star$ samples exactly from $\phi_{k+1}$ given the ancestors (since $\phi_{k:k+1|k+1}(\rmd x\,\rmd x')\propto\phi_k(\rmd x)Qg_{k+1}(x)p^\star(x,x')\mu(\rmd x')$), so no reweighting is needed: all weights are equal.
+\end{enumerate}
+}
+\end{document}

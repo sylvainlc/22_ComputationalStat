@@ -30,6 +30,8 @@ The course covers the basics of computational statistics and Monte Carlo simulat
 * [3 - Evidence lower bound and CAVI](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/3_VI_basics_solution.pdf)
 * [4 - VAEs](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/4_VAE_solution.pdf)
 * [5 - Importance sampling](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/5_IS_solution.pdf)
+* [6 - Sequential Monte Carlo](https://github.com/sylvainlc/22_ComputationalStat/blob/main/Exercises/6_SMC_solution.pdf)
+
 
 ### Other Labs (bonus)
 
